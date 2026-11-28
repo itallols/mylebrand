@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MYLEBRAND — Moda Feminina</title>
+  <meta name="description" content="MYLEBRAND — moda feminina sofisticada.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="announcement">Frete grátis acima de R$ 299 • 10% OFF no PIX</div>
+  <header class="header"><button class="icon-btn menu-btn" aria-label="Abrir menu">☰</button><a class="brand" href="#">MYLE<span>BRAND</span></a>
+    <nav class="nav" aria-label="Navegação principal"><a href="#novidades">Novidades</a><a href="#colecao">Coleção</a><a href="#destaques">Mais vendidos</a></nav>
+    <div class="header-actions"><button class="icon-btn search-btn" aria-label="Buscar">⌕</button><button class="icon-btn" aria-label="Favoritos">♡</button><button class="icon-btn cart-btn" aria-label="Carrinho">🛍 <span class="cart-count">0</span></button></div>
+  </header>
+  <main>
+    <section class="hero" id="novidades"><div class="hero-content"><p class="eyebrow">NOVA COLEÇÃO 2026</p><h1>Elegância em<br><em>cada detalhe</em></h1><p>Peças exclusivas para mulheres que transformam presença em estilo.</p><a class="primary-btn" href="#colecao">Comprar agora <span>→</span></a></div></section>
+    <section class="categories" aria-label="Categorias">
+      <a class="category" href="#colecao" data-category="Vestidos"><img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=85" alt="Vestidos"><span>Vestidos</span></a>
+      <a class="category" href="#colecao" data-category="Conjuntos"><img src="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?auto=format&fit=crop&w=800&q=85" alt="Conjuntos"><span>Conjuntos</span></a>
+      <a class="category" href="#colecao" data-category="Blusas"><img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=800&q=85" alt="Blusas"><span>Blusas</span></a>
+    </section>
+    <section class="products-section" id="colecao"><div class="section-heading"><div><p class="eyebrow">SELEÇÃO ESPECIAL</p><h2 id="destaques">Mais desejados</h2></div><div class="filters"><button class="filter active" data-filter="Todos">Todos</button><button class="filter" data-filter="Vestidos">Vestidos</button><button class="filter" data-filter="Conjuntos">Conjuntos</button><button class="filter" data-filter="Blusas">Blusas</button></div></div><div class="product-grid" id="productGrid"></div></section>
+    <section class="newsletter"><p class="eyebrow">CLUBE MYLE</p><h2>Receba novidades em primeira mão</h2><form id="newsletterForm"><input type="email" placeholder="Seu melhor e-mail" aria-label="E-mail" required><button type="submit">Cadastrar</button></form><p class="form-message" id="formMessage"></p></section>
+  </main>
+  <aside class="cart-panel" aria-label="Carrinho" aria-hidden="true"><div class="cart-header"><h2>Meu carrinho</h2><button class="icon-btn close-cart" aria-label="Fechar carrinho">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-footer"><div><span>Subtotal</span><strong id="cartTotal">R$ 0,00</strong></div><a class="checkout-btn" id="checkoutBtn" href="#">Finalizar no WhatsApp</a></div></aside>
+  <div class="overlay"></div><div class="search-modal" aria-hidden="true"><button class="icon-btn close-search" aria-label="Fechar busca">×</button><input type="search" id="searchInput" placeholder="O que você procura?"></div>
+  <footer><a class="brand footer-brand" href="#">MYLE<span>BRAND</span></a><p>Moda feminina com identidade própria.</p><div class="footer-links"><a href="#">Instagram</a><a href="#">WhatsApp</a><a href="#">Políticas</a></div></footer>
+  <script src="js/script.js"></script>
+</body></html>
