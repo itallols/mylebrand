@@ -146,6 +146,7 @@ footer{text-align:center}footer .logo img{margin:auto}
 <label>Texto de pagamento<textarea id="editPayment"></textarea></label>
 <label>Política de trocas<textarea id="editExchange"></textarea></label>
 <label>Vestido preto: preço (R$)<input id="editBlackPrice" type="number" min="0" step="0.01"></label>
+<label>Senha do editor<input id="editPassword" type="password" autocomplete="current-password"></label>
 <div class="editor-actions"><button type="button" id="editorReset">Restaurar</button><button class="main" type="submit">Salvar alterações</button></div>
 </form>
 </dialog>
@@ -189,7 +190,7 @@ const text='Pedido MyleBrand\n'+cart.map(i=>`${i.q}x ${P[i.id].n}, ${i.s}`).join
 e.currentTarget.href='https://wa.me/'+(e.currentTarget.dataset.whatsapp||'5585994448685')+'?text='+encodeURIComponent(text)};
 $('#q').oninput=$('#sort').onchange=grid;
 const editorDefaults={title:'Rosa é uma atitude.',subtitle:'Vestidos para quem se arruma até para ir ali na esquina. Escolha o seu, o tamanho e leve.',banner:'✦ Pagamento via Pix ou cartão ✦ Entrega a combinar ✦',whatsapp:'5585994448685',payment:'Pagamento via Pix ou cartão. A entrega é combinada pelo WhatsApp.',exchange:'Sim. As trocas podem ser solicitadas em até 24 horas após o recebimento, com a etiqueta.',blackPrice:199.9};
-const editorData=load('mb-editor',editorDefaults);
+let editorData={...editorDefaults};
 function applyEditor(d){
 document.querySelector('.hero h1').textContent=d.title;
 document.querySelector('.hero>div:first-child>p').textContent=d.subtitle;
@@ -211,15 +212,29 @@ $('#editPayment').value=editorData.payment;
 $('#editExchange').value=editorData.exchange;
 $('#editBlackPrice').value=editorData.blackPrice;
 }
+async function loadSharedContent(){
+try{
+const response=await fetch('content.json',{cache:'no-store'});
+if(response.ok){editorData={...editorDefaults,...await response.json()}}
+}catch(e){}
 applyEditor(editorData);openEditorForm();
+}
+loadSharedContent();
 $('#openEditor').onclick=()=>{$('#editor').showModal()};
 $('#closeEditor').onclick=()=>$('#editor').close();
-$('#editorForm').onsubmit=e=>{
+$('#editorForm').onsubmit=async e=>{
 e.preventDefault();
-const d={title:$('#editTitle').value.trim(),subtitle:$('#editSubtitle').value.trim(),banner:$('#editBanner').value.trim(),whatsapp:$('#editWhatsapp').value.replace(/\D/g,''),payment:$('#editPayment').value.trim(),exchange:$('#editExchange').value.trim(),blackPrice:Number($('#editBlackPrice').value)};
-save('mb-editor',d);Object.assign(editorData,d);applyEditor(editorData);$('#editor').close();toast('Alterações salvas neste aparelho');
+const d={title:$('#editTitle').value.trim(),subtitle:$('#editSubtitle').value.trim(),banner:$('#editBanner').value.trim(),whatsapp:$('#editWhatsapp').value.replace(/\D/g,''),payment:$('#editPayment').value.trim(),exchange:$('#editExchange').value.trim(),blackPrice:Number($('#editBlackPrice').value),password:$('#editPassword').value};
+const submit=e.submitter;submit.disabled=true;submit.textContent='Publicando...';
+try{
+const response=await fetch('/api/save-site',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+const result=await response.json();
+if(!response.ok)throw new Error(result.error||'Não foi possível publicar.');
+delete d.password;Object.assign(editorData,d);applyEditor(editorData);$('#editor').close();toast('Alterações publicadas no site');
+}catch(error){toast(error.message)}
+finally{submit.disabled=false;submit.textContent='Salvar alterações'}
 };
-$('#editorReset').onclick=()=>{localStorage.removeItem('mb-editor');Object.assign(editorData,editorDefaults);openEditorForm();applyEditor(editorData);toast('Conteúdo restaurado')};
+$('#editorReset').onclick=()=>{Object.assign(editorData,editorDefaults);openEditorForm();applyEditor(editorData);toast('Conteúdo padrão carregado; salve para publicar')};
 show(P[0]);grid();bag();
 </script>
 </body>
