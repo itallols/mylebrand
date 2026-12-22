@@ -5,5 +5,17 @@
   "whatsapp": "5585994448685",
   "payment": "Pagamento via Pix ou cartão. A entrega é combinada pelo WhatsApp.",
   "exchange": "Sim. As trocas podem ser solicitadas em até 24 horas após o recebimento, com a etiqueta.",
-  "blackPrice": 199.9
+  "blackPrice": 199.9,
+  "address": "Rua Pedestre Quinze, 119, Santa Maria, Fortaleza, CE",
+  "footerText": "Moda feminina para meninas que amam um bom laço.",
+  "background": "#ffe8f0",
+  "card": "#fff8fa",
+  "ink": "#3a1423",
+  "hot": "#b8316a",
+  "products": [
+    {"name":"Vestido Céu","price":189.9},
+    {"name":"Vestido Branco Decote V","price":249.9},
+    {"name":"Vestido Rosa Babados","price":179.9},
+    {"name":"Vestido Preto Tomara que Caia","price":199.9}
+  ]
 }

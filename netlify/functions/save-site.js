@@ -24,7 +24,7 @@ exports.handler = async event => {
     return { statusCode: 401, body: JSON.stringify({ error: "Senha incorreta." }) };
   }
 
-  const allowed = ["title", "subtitle", "banner", "whatsapp", "payment", "exchange", "blackPrice"];
+  const allowed = ["title", "subtitle", "banner", "whatsapp", "payment", "exchange", "blackPrice", "address", "footerText", "background", "card", "ink", "hot", "products"];
   const content = {};
   for (const key of allowed) {
     if (Object.prototype.hasOwnProperty.call(body, key)) content[key] = body[key];
