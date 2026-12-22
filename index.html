@@ -65,6 +65,19 @@ h2{color:var(--hot);text-align:center}h2::before,h2::after{content:" ✦ ";font-
 .pic:hover{transform:translateY(-6px)}
 footer{text-align:center}footer .logo img{margin:auto}
 @media(prefers-reduced-motion:reduce){.top{white-space:normal;text-align:center}.top span{animation:none;padding:0 12px}.pic{transition:none}}
+.editor-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:21;width:54px;height:54px;border-radius:50%;border:0;background:var(--hot);color:#fff;box-shadow:0 10px 30px #7a183a55;font-size:24px}
+.editor-sheet{border:0;margin:auto 0 0;width:100%;max-width:none;height:min(78vh,680px);max-height:78vh;border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.editor-sheet::backdrop{background:#2306168c}
+.editor-header{position:sticky;top:-18px;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:6px 0 14px}
+.editor-header h2{font-size:28px;margin:0;color:var(--hot)}
+.editor-form{display:grid;gap:12px}
+.editor-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.editor-form input,.editor-form textarea{width:100%;border:1.5px solid var(--blush);border-radius:14px;background:#fff;padding:12px;font-size:16px}
+.editor-form textarea{min-height:82px;resize:vertical}
+.editor-actions{position:sticky;bottom:-18px;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);padding-top:12px}
+.editor-actions button{min-height:48px}
+#editorReset{border-color:#a75870;color:#7a183a}
+@media(min-width:761px){.editor-sheet{margin:0 0 0 auto;width:min(430px,100%);height:100%;max-height:100%;border-radius:24px 0 0 24px}.editor-fab{width:58px;height:58px}}
 </style>
 </head>
 <body>
@@ -122,6 +135,20 @@ footer{text-align:center}footer .logo img{margin:auto}
 <p><small id="note">Pagamento via Pix ou cartão. A entrega é combinada pelo WhatsApp.</small></p>
 </dialog>
 <div id="toast" role="status"></div>
+<button class="editor-fab" id="openEditor" type="button" aria-label="Editar site" title="Editar site">✎</button>
+<dialog class="editor-sheet" id="editor">
+<div class="editor-header"><h2>Editar site</h2><button id="closeEditor" type="button">Fechar</button></div>
+<form class="editor-form" id="editorForm">
+<label>Título principal<input id="editTitle" type="text"></label>
+<label>Texto principal<textarea id="editSubtitle"></textarea></label>
+<label>Faixa superior<input id="editBanner" type="text"></label>
+<label>Número do WhatsApp<input id="editWhatsapp" type="tel" inputmode="tel"></label>
+<label>Texto de pagamento<textarea id="editPayment"></textarea></label>
+<label>Política de trocas<textarea id="editExchange"></textarea></label>
+<label>Vestido preto: preço (R$)<input id="editBlackPrice" type="number" min="0" step="0.01"></label>
+<div class="editor-actions"><button type="button" id="editorReset">Restaurar</button><button class="main" type="submit">Salvar alterações</button></div>
+</form>
+</dialog>
 
 <script>
 const $=s=>document.querySelector(s),money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -159,8 +186,40 @@ $('#vadd').onclick=()=>{if(put(cur.id,$('#vsize').value))toast(cur.n+' adicionad
 $('#open').onclick=()=>$('#bag').showModal();$('#close').onclick=()=>$('#bag').close();
 $('#zap').onclick=e=>{if(!cart.length){e.preventDefault();$('#note').textContent='Coloque uma peça no carrinho primeiro.';return}
 const text='Pedido MyleBrand\n'+cart.map(i=>`${i.q}x ${P[i.id].n}, ${i.s}`).join('\n')+'\nTotal: '+money(sum()*(1-off));
-e.currentTarget.href='https://wa.me/5585994448685?text='+encodeURIComponent(text)};
+e.currentTarget.href='https://wa.me/'+(e.currentTarget.dataset.whatsapp||'5585994448685')+'?text='+encodeURIComponent(text)};
 $('#q').oninput=$('#sort').onchange=grid;
+const editorDefaults={title:'Rosa é uma atitude.',subtitle:'Vestidos para quem se arruma até para ir ali na esquina. Escolha o seu, o tamanho e leve.',banner:'✦ Pagamento via Pix ou cartão ✦ Entrega a combinar ✦',whatsapp:'5585994448685',payment:'Pagamento via Pix ou cartão. A entrega é combinada pelo WhatsApp.',exchange:'Sim. As trocas podem ser solicitadas em até 24 horas após o recebimento, com a etiqueta.',blackPrice:199.9};
+const editorData=load('mb-editor',editorDefaults);
+function applyEditor(d){
+document.querySelector('.hero h1').textContent=d.title;
+document.querySelector('.hero>div:first-child>p').textContent=d.subtitle;
+document.querySelector('.top span').textContent=d.banner;
+P[3].price=Number(d.blackPrice)||editorDefaults.blackPrice;
+document.querySelector('#ajuda details:nth-of-type(1) p').textContent=d.exchange;
+document.querySelector('#ajuda details:nth-of-type(3) p').textContent=d.payment;
+document.querySelector('#note').textContent=d.payment;
+document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>{if(a.id==='zap')return;a.href='https://wa.me/'+d.whatsapp});
+$('#zap').dataset.whatsapp=d.whatsapp;
+grid();if(cur)show(cur);
+}
+function openEditorForm(){
+$('#editTitle').value=editorData.title;
+$('#editSubtitle').value=editorData.subtitle;
+$('#editBanner').value=editorData.banner;
+$('#editWhatsapp').value=editorData.whatsapp;
+$('#editPayment').value=editorData.payment;
+$('#editExchange').value=editorData.exchange;
+$('#editBlackPrice').value=editorData.blackPrice;
+}
+applyEditor(editorData);openEditorForm();
+$('#openEditor').onclick=()=>{$('#editor').showModal()};
+$('#closeEditor').onclick=()=>$('#editor').close();
+$('#editorForm').onsubmit=e=>{
+e.preventDefault();
+const d={title:$('#editTitle').value.trim(),subtitle:$('#editSubtitle').value.trim(),banner:$('#editBanner').value.trim(),whatsapp:$('#editWhatsapp').value.replace(/\D/g,''),payment:$('#editPayment').value.trim(),exchange:$('#editExchange').value.trim(),blackPrice:Number($('#editBlackPrice').value)};
+save('mb-editor',d);Object.assign(editorData,d);applyEditor(editorData);$('#editor').close();toast('Alterações salvas neste aparelho');
+};
+$('#editorReset').onclick=()=>{localStorage.removeItem('mb-editor');Object.assign(editorData,editorDefaults);openEditorForm();applyEditor(editorData);toast('Conteúdo restaurado')};
 show(P[0]);grid();bag();
 </script>
 </body>
